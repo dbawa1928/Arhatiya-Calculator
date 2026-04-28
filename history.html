@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- For a .png file (supports transparency) -->
+<link rel="icon" type="image/png" href="logo.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="google-adsense-account" content="ca-pub-4798956843251004">
+  <title>Transaction History · Arhatiya Calc – Saved I‑Form & J‑Form Records</title>
+  <meta name="description" content="View, search, export and batch download all your saved mandi transactions. Access past I-Form & J-Form PDFs, track farmer payments, and manage arhtiya records.">
+  <meta name="keywords" content="mandi transaction history, arhtiya records, i form history, j form history, saved mandi bills, farmer payment archive">
+  <meta name="author" content="codexyralabs">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://arhatiya-calc.vercel.app/history.html">
+  <meta property="og:title" content="Transaction History – Arhatiya Calc Mandi Records">
+  <meta property="og:description" content="Search and manage all your saved I-Form & J-Form transactions. Export CSV, batch download PDFs, and keep perfect mandi records.">
+  <meta property="og:image" content="https://arhatiya-calc.vercel.app/logo.png">
+  <meta property="og:url" content="https://arhatiya-calc.vercel.app/history.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="theme-color" content="#0f172a">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MLVSLPJN64"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MLVSLPJN64');
+  </script>
+  <style>
+    *{ margin:0; padding:0; box-sizing:border-box; }
+    body{
+      font-family: 'Noto Sans', sans-serif;
+      background: #f1f5f9;
+      padding: 16px 12px;
+      color: #0f172a;
+    }
+    .container{ max-width: 1400px; margin:0 auto; }
+    .header{
+      background: linear-gradient(145deg, #0b1622, #1e293b);
+      border-radius: 28px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .header h1{ font-family: 'Baloo 2', cursive; font-size: clamp(1.4rem, 5vw, 1.9rem); color: #fde047; }
+    .header-actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-back, .btn-guide, .btn-clear, .btn-csv, .btn-batch{
+      background: #f97316;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 60px;
+      font-weight: bold;
+      color: #0f172a;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: 'Baloo 2', cursive;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-guide { background: #3b82f6; color: white; }
+    .btn-clear{ background: #dc2626; color: white; }
+    .btn-csv{ background: #16a34a; color: white; }
+    .btn-batch{ background: #2563eb; color: white; }
+    .search-bar{
+      background: white;
+      border-radius: 24px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .search-bar input{
+      flex: 1;
+      padding: 12px 18px;
+      border: 1.8px solid #d1d5db;
+      border-radius: 60px;
+      font-size: 0.95rem;
+    }
+    .stats{
+      background: white;
+      border-radius: 24px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .stat-card{
+      background: #f8fafc;
+      padding: 12px 22px;
+      border-radius: 20px;
+      text-align: center;
+      flex:1;
+    }
+    .stat-card span:first-child{ font-size:0.8rem; color:#475569; }
+    .stat-card span:last-child{ font-size:1.7rem; font-weight:800; display:block; }
+    .table-wrapper{
+      overflow-x: auto;
+      background: white;
+      border-radius: 26px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    table{ width:100%; border-collapse: collapse; font-size:0.85rem; min-width:800px; }
+    th, td{ padding: 14px 12px; text-align: left; border-bottom:1px solid #e2e8f0; vertical-align: middle; }
+    th{ background:#f1f5f9; font-weight:800; position:sticky; top:0; }
+    tr:hover{ background:#fefce8; }
+    .action-buttons{ display:flex; gap:8px; flex-wrap:wrap; }
+    .btn-pdf-small, .btn-pdf-small-j, .delete-btn{
+      border:none; padding:6px 12px; border-radius:30px; cursor:pointer; font-size:0.75rem; font-weight:bold;
+    }
+    .btn-pdf-small{ background:#b45309; color:white; }
+    .btn-pdf-small-j{ background:#047857; color:white; }
+    .delete-btn{ background:#ef4444; color:white; }
+    .empty-msg{ text-align:center; padding:40px; color:#64748b; }
+    
+    .footer-credit {
+      text-align: center;
+      margin-top: 30px;
+      padding: 16px;
+      background: #1e293b;
+      border-radius: 24px;
+      color: #facc15;
+      font-size: 0.8rem;
+    }
+    .footer-credit a { color: #facc15; text-decoration: none; margin: 0 6px; }
+    .footer-credit a:hover { text-decoration: underline; }
+    
+    @media (max-width:700px){
+      body{ padding:10px 6px; }
+      .header{ flex-direction:column; align-items:stretch; text-align:center; }
+      .header-actions-group { justify-content: center; }
+      .btn-back, .btn-guide, .btn-csv, .btn-batch{ margin:3px; padding:8px 14px; font-size:0.8rem; }
+      th, td{ padding:10px 8px; font-size:0.75rem; }
+    }
+    /* PDF templates - identical to main calculator */
+    .pdf-template{
+      position:absolute; left:-9999px; top:0; width:860px; background:white; font-family:'Noto Sans',sans-serif;
+    }
+    .pdf-page{ background:white; padding:22px 24px; width:100%; }
+    .pdf-title-box{ text-align:center; border:2px solid #000; padding:10px; margin-bottom:12px; background:white; }
+    .pdf-table{ width:100%; border-collapse:collapse; margin:8px 0; background:white; }
+    .pdf-table td, .pdf-table th{ border:1.5px solid #111; padding:8px 10px; font-size:12px; color:black; background:white; vertical-align:top; }
+    .pdf-table th{ background:#e6e6e6; font-weight:800; text-align:center; }
+    .section-head{ background:#e2e8f0; font-weight:800; text-align:center; padding:8px; border:1.5px solid #000; border-top:none; }
+    .pdf-logo-img{ max-width:90px; display:block; margin:0 auto; }
+    .small-note{ font-size:10px; margin-top:10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📜 Transaction History</h1>
+    <div class="header-actions-group">
+      <a href="index.html" class="btn-back">← Calculator</a>
+      <a href="i-form-j-form-guide.html" class="btn-guide">📘 Guide</a>
+      <button class="btn-csv" id="exportCsvBtn">📎 Export CSV</button>
+      <button class="btn-batch" id="batchIFormBtn">📦 I‑Forms ZIP</button>
+      <button class="btn-batch" id="batchJFormBtn">📦 J‑Forms ZIP</button>
+      <button class="btn-clear" id="clearAllBtn">🗑️ Clear All</button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Search by farmer or crop...">
+  </div>
+  <div class="stats" id="statsPanel">
+    <div class="stat-card"><span>Total Transactions</span><span id="totalCount">0</span></div>
+    <div class="stat-card"><span>Unique Farmers</span><span id="uniqueFarmers">0</span></div>
+    <div class="stat-card"><span>Total J‑Form ₹</span><span id="totalJAmount">₹0</span></div>
+  </div>
+  <div class="table-wrapper">
+    <table id="historyTable">
+      <thead><tr><th style="width:30px"><input type="checkbox" id="selectAllCheckbox"></th><th>Date & Time</th><th>Farmer</th><th>Crop</th><th>Bags</th><th>Weight(Qtl)</th><th>Total ₹</th><th>Labour ₹</th><th>J‑Form ₹</th><th>Actions</th> </tr></thead>
+      <tbody id="historyBody"><tr><td colspan="10" class="empty-msg">No records. Save from calculator.</td> </tr> </tbody>
+    </table>
+  </div>
+  <div class="footer-credit">
+    Designed & Developed by <strong>codexyralabs</strong> · 
+    📧 <a href="mailto:codexyra.connect@gmail.com">codexyra.connect@gmail.com</a> · 
+    📷 <a href="https://instagram.com/codexyralabs" target="_blank" rel="noopener noreferrer">@codexyralabs</a><br>
+    <a href="privacy-policy.html">Privacy</a> · 
+    <a href="terms.html">Terms</a> · 
+    <a href="contact.html">Contact</a>
+  </div>
+</div>
+
+<!-- PDF I-FORM TEMPLATE (exactly as in index.html) -->
+<div id="pdfIFormTemplate" class="pdf-template"><div class="pdf-page"><div class="pdf-title-box"><div style="font-weight:800;">FORM I (ਆਈ ਫਾਰਮ) - Kacha Arhtiya Bill</div></div>
+<table class="pdf-table"><tr><td style="width:30%;"><img src="logo.png" class="pdf-logo-img" id="pdf1Logo" onerror="this.style.display='none'"> </td><td><strong><span id="pdf1_firmName"></span></strong><br/>Date: <span id="pdf1_date"></span><br/>Farmer: <span id="pdf1_farmer"></span><br/>Crop: <span id="pdf1_crop"></span></td> </tr> </table>
+<div class="section-head">Transaction Summary</div>
+<table class="pdf-table"> <tr><th>Bags+Loose</th><th>Weight (Qtl)</th><th>Rate/Qtl</th><th>Total Amt</th></tr> <tr><td id="pdf1_bags">—</td><td id="pdf1_qtl">—</td><td id="pdf1_rate">—</td><td id="pdf1_totalAmt">—</td></tr> </table>
+<div class="section-head">I-Form Charges</div>
+<table class="pdf-table"> <tr><th>Charge</th><th>Rate</th><th>Amount</th></tr>
+  <tr><td>Commission</td><td id="pdf1_rComm">—</td><td id="pdf1_aComm">—</td></tr>
+  <tr><td>Labour (Handling)</td><td id="pdf1_rHandling">—</td><td id="pdf1_aHandling">—</td></tr>
+  <tr><td>Stitching</td><td id="pdf1_rStitch">—</td><td id="pdf1_aStitch">—</td></tr>
+  <tr><td>Loading</td><td id="pdf1_rLoad">—</td><td id="pdf1_aLoad">—</td></tr>
+  <tr><td>Gaushalla</td><td id="pdf1_rGau">—</td><td id="pdf1_aGau">—</td></tr>
+  <tr style="font-weight:800;"><td colspan="2">Total Charges</td><td id="pdf1_tCharges">—</td></tr>
+</table>
+<table class="pdf-table"> <tr><td><strong>I-Form Sub Total: ₹<span id="pdf1_subTotal"></span></strong></td><td><strong>Avg Rate/Bag: ₹<span id="pdf1_avgRate"></span></strong></td></tr> </table>
+<div class="small-note">Signature of Arhtiya</div></div></div>
+
+<!-- PDF J-FORM TEMPLATE (exactly as in index.html) -->
+<div id="pdfJFormTemplate" class="pdf-template"><div class="pdf-page"><div class="pdf-title-box"><div style="font-weight:800;">FORM J (ਜੇ ਫਾਰਮ) - Final Payment Bill</div></div>
+<table class="pdf-table"> <tr><td style="width:40%;"><img src="logo.png" class="pdf-logo-img" id="pdf2Logo" onerror="this.style.display='none'"> </td><td><strong><span id="pdf2_firmName"></span></strong><br/>Farmer: <span id="pdf2_farmer"></span><br/>Crop: <span id="pdf2_crop"></span><br/>Date: <span id="pdf2_date"></span></td></tr> </table>
+<div class="section-head">Purchase Summary</div>
+<table class="pdf-table"> <tr><th>Bags+Loose</th><th>Weight (Qtl)</th><th>Rate/Qtl</th><th>Purchase Amt</th></tr> <tr><td id="pdf2_bags">—</td><td id="pdf2_qtl">—</td><td id="pdf2_rate">—</td><td id="pdf2_subTotal">—</td></tr> </table>
+<div class="section-head">J-Form Labour Deduction</div>
+<table class="pdf-table"> <tr><th>Labour (Unloading+Cleaning)</th><th>Effective Bags</th><th>Deduction Amt</th></tr>
+  <tr><td>₹<span id="pdf2_rLabour"></span>/bag</td><td id="pdf2_effBags">—</td><td>₹<span id="pdf2_aLabour"></span></td></tr>
+  <tr style="font-weight:800;"><td colspan="2">Final J-Form Payable</td><td>₹<span id="pdf2_total"></span></td></tr>
+</table>
+<table class="pdf-table"> <tr><td><strong>Avg Rate / Bag: ₹<span id="pdf2_avgRate"></span></strong></td></tr> </table>
+<div class="small-note">Seller Signature</div></div></div>
+
+<script>
+  (function() {
+    let allRecords = [];
+    
+    function loadHistory(){
+      const stored = localStorage.getItem('mandiHistory');
+      allRecords = stored ? JSON.parse(stored) : [];
+      applyFilter();
+    }
+    
+    function applyFilter(){
+      const term = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allRecords.filter(r=> r.farmer.toLowerCase().includes(term) || r.crop.toLowerCase().includes(term));
+      renderTable(filtered);
+    }
+    
+    function renderTable(records){
+      const tbody = document.getElementById('historyBody');
+      if(!records.length){ tbody.innerHTML='<tr><td colspan="10" class="empty-msg">No matching records.</td></tr>'; updateStats(); return; }
+      let html='';
+      records.forEach(r=>{
+        html+=`<tr>
+          <td><input type="checkbox" class="row-select" data-id="${r.id}"></td>
+          <td>${escapeHtml(r.timestamp)}</td>
+          <td>${escapeHtml(r.farmer)}</td>
+          <td>${escapeHtml(r.crop)}</td>
+          <td>${r.bags} + ${r.loose}kg</td>
+          <td>${r.totalQtl.toFixed(2)}</td>
+          <td>₹${r.totalAmount.toFixed(2)}</td>
+          <td>₹${r.labourDeduction.toFixed(2)}</td>
+          <td><strong>₹${r.jFormTotal.toFixed(2)}</strong></td>
+          <td class="action-buttons">
+            <button class="btn-pdf-small" data-id="${r.id}" data-type="I">I‑Form</button>
+            <button class="btn-pdf-small-j" data-id="${r.id}" data-type="J">J‑Form</button>
+            <button class="delete-btn" data-id="${r.id}">Del</button>
+          </td>
+        </tr>`;
+      });
+      tbody.innerHTML = html;
+      updateStats();
+      
+      document.querySelectorAll('.btn-pdf-small, .btn-pdf-small-j').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = parseInt(btn.dataset.id);
+          const type = btn.dataset.type;
+          const rec = allRecords.find(r => r.id === id);
+          if(rec) await generatePDF(rec, type);
+        });
+      });
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.dataset.id);
+          allRecords = allRecords.filter(r => r.id !== id);
+          localStorage.setItem('mandiHistory', JSON.stringify(allRecords));
+          loadHistory();
+        });
+      });
+      const selectAll = document.getElementById('selectAllCheckbox');
+      if(selectAll) selectAll.onchange = (e) => document.querySelectorAll('.row-select').forEach(cb => cb.checked = e.target.checked);
+    }
+    
+    function updateStats(){
+      document.getElementById('totalCount').innerText = allRecords.length;
+      document.getElementById('uniqueFarmers').innerText = new Set(allRecords.map(r=>r.farmer)).size;
+      const totalJ = allRecords.reduce((s,r)=>s + r.jFormTotal, 0);
+      document.getElementById('totalJAmount').innerHTML = `₹${totalJ.toFixed(2)}`;
+    }
+    
+    function escapeHtml(t){ return String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); }
+    
+    // Generate PDF exactly like main calculator using stored full data
+    async function generatePDF(record, type){
+      const templateId = type === 'I' ? 'pdfIFormTemplate' : 'pdfJFormTemplate';
+      const clone = document.getElementById(templateId).cloneNode(true);
+      clone.style.position = 'fixed';
+      clone.style.left = '0';
+      clone.style.top = '0';
+      clone.style.width = '860px';
+      clone.style.zIndex = '99999';
+      clone.style.background = '#fff';
+      
+      const settings = JSON.parse(localStorage.getItem('arhatiyaShopSettings') || '{"shopName":"CodeXyra Trading"}');
+      const d = new Date(record.timestamp).toLocaleDateString('en-IN');
+      
+      if(type === 'I'){
+        // Use stored I-Form details (comm, handling, stitch, load, gau)
+        setText(clone, '#pdf1_firmName', settings.shopName || 'CodeXyra Trading');
+        setText(clone, '#pdf1_date', d);
+        setText(clone, '#pdf1_farmer', record.farmer);
+        setText(clone, '#pdf1_crop', record.crop);
+        setText(clone, '#pdf1_bags', `${record.bags} bags + ${record.loose} kg (${record.bagWeight}kg)`);
+        setText(clone, '#pdf1_qtl', record.totalQtl.toFixed(2)+' Qtl');
+        setText(clone, '#pdf1_rate', '₹'+record.price.toFixed(2));
+        setText(clone, '#pdf1_totalAmt', '₹'+record.totalAmount.toFixed(2));
+        
+        // Use stored charge rates and amounts
+        setText(clone, '#pdf1_rComm', record.iForm.commRate+'%');
+        setText(clone, '#pdf1_aComm', '₹'+record.iForm.commissionAmt.toFixed(2));
+        setText(clone, '#pdf1_rHandling', '₹'+record.iForm.handlingRate.toFixed(2)+'/bag');
+        setText(clone, '#pdf1_aHandling', '₹'+record.iForm.handlingAmt.toFixed(2));
+        setText(clone, '#pdf1_rStitch', '₹'+record.iForm.stitchRate.toFixed(2)+'/bag');
+        setText(clone, '#pdf1_aStitch', '₹'+record.iForm.stitchAmt.toFixed(2));
+        setText(clone, '#pdf1_rLoad', '₹'+record.iForm.loadRate.toFixed(2)+'/bag');
+        setText(clone, '#pdf1_aLoad', '₹'+record.iForm.loadAmt.toFixed(2));
+        setText(clone, '#pdf1_rGau', record.iForm.gauRate>0 ? record.iForm.gauRate+'%' : '—');
+        setText(clone, '#pdf1_aGau', '₹'+record.iForm.gauAmt.toFixed(2));
+        setText(clone, '#pdf1_tCharges', '₹'+record.iForm.iFormChargesTotal.toFixed(2));
+        setText(clone, '#pdf1_subTotal', record.iForm.iFormSubtotal.toFixed(2));
+        setText(clone, '#pdf1_avgRate', record.iForm.avgIRate.toFixed(2));
+      } else {
+        // J-Form using stored data
+        setText(clone, '#pdf2_firmName', settings.shopName || 'CodeXyra Trading');
+        setText(clone, '#pdf2_date', d);
+        setText(clone, '#pdf2_farmer', record.farmer);
+        setText(clone, '#pdf2_crop', record.crop);
+        setText(clone, '#pdf2_bags', `${record.bags} bags + ${record.loose} kg`);
+        setText(clone, '#pdf2_qtl', record.totalQtl.toFixed(2)+' Qtl');
+        setText(clone, '#pdf2_rate', record.price.toFixed(2));
+        setText(clone, '#pdf2_subTotal', record.totalAmount.toFixed(2));
+        setText(clone, '#pdf2_rLabour', record.jForm.labourJRate.toFixed(2));
+        setText(clone, '#pdf2_effBags', record.jForm.effBagsJ);
+        setText(clone, '#pdf2_aLabour', record.jForm.labourJAmt.toFixed(2));
+        setText(clone, '#pdf2_total', record.jForm.jFormTotal.toFixed(2));
+        setText(clone, '#pdf2_avgRate', record.jForm.avgJRate.toFixed(2));
+      }
+      
+      document.body.appendChild(clone);
+      await new Promise(r => setTimeout(r, 300));
+      try {
+        const canvas = await html2canvas(clone, { scale: 3, backgroundColor: '#ffffff' });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+        const imgWidth = 210;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, imgWidth, imgHeight);
+        pdf.save(`${type}-Form_${record.farmer.replace(/\s/g,'_')}_${record.crop}.pdf`);
+      } catch(e){ console.error(e); alert('PDF generation failed'); }
+      finally { clone.remove(); }
+    }
+    
+    function setText(clone, selector, val){
+      const el = clone.querySelector(selector);
+      if(el) el.innerText = val;
+    }
+    
+    async function batchGenerate(type){
+      const selected = Array.from(document.querySelectorAll('.row-select:checked')).map(cb => parseInt(cb.dataset.id));
+      if(!selected.length) return alert('Please select at least one record.');
+      const records = allRecords.filter(r => selected.includes(r.id));
+      const zip = new JSZip();
+      const settings = JSON.parse(localStorage.getItem('arhatiyaShopSettings') || '{"shopName":"CodeXyra Trading"}');
+      for(let rec of records){
+        const clone = document.getElementById(type === 'I' ? 'pdfIFormTemplate' : 'pdfJFormTemplate').cloneNode(true);
+        clone.style.position = 'fixed';
+        clone.style.left = '-9999px';
+        clone.style.width = '860px';
+        clone.style.background = '#fff';
+        const d = new Date(rec.timestamp).toLocaleDateString('en-IN');
+        if(type === 'I'){
+          setText(clone, '#pdf1_firmName', settings.shopName);
+          setText(clone, '#pdf1_date', d);
+          setText(clone, '#pdf1_farmer', rec.farmer);
+          setText(clone, '#pdf1_crop', rec.crop);
+          setText(clone, '#pdf1_bags', `${rec.bags} bags + ${rec.loose} kg`);
+          setText(clone, '#pdf1_qtl', rec.totalQtl.toFixed(2));
+          setText(clone, '#pdf1_rate', '₹'+rec.price);
+          setText(clone, '#pdf1_totalAmt', '₹'+rec.totalAmount.toFixed(2));
+          setText(clone, '#pdf1_rComm', rec.iForm.commRate+'%');
+          setText(clone, '#pdf1_aComm', '₹'+rec.iForm.commissionAmt.toFixed(2));
+          setText(clone, '#pdf1_rHandling', '₹'+rec.iForm.handlingRate.toFixed(2)+'/bag');
+          setText(clone, '#pdf1_aHandling', '₹'+rec.iForm.handlingAmt.toFixed(2));
+          setText(clone, '#pdf1_rStitch', '₹'+rec.iForm.stitchRate.toFixed(2)+'/bag');
+          setText(clone, '#pdf1_aStitch', '₹'+rec.iForm.stitchAmt.toFixed(2));
+          setText(clone, '#pdf1_rLoad', '₹'+rec.iForm.loadRate.toFixed(2)+'/bag');
+          setText(clone, '#pdf1_aLoad', '₹'+rec.iForm.loadAmt.toFixed(2));
+          setText(clone, '#pdf1_tCharges', '₹'+rec.iForm.iFormChargesTotal.toFixed(2));
+          setText(clone, '#pdf1_subTotal', rec.iForm.iFormSubtotal.toFixed(2));
+          setText(clone, '#pdf1_avgRate', rec.iForm.avgIRate.toFixed(2));
+        } else {
+          setText(clone, '#pdf2_firmName', settings.shopName);
+          setText(clone, '#pdf2_date', d);
+          setText(clone, '#pdf2_farmer', rec.farmer);
+          setText(clone, '#pdf2_crop', rec.crop);
+          setText(clone, '#pdf2_bags', `${rec.bags} bags + ${rec.loose} kg`);
+          setText(clone, '#pdf2_qtl', rec.totalQtl.toFixed(2));
+          setText(clone, '#pdf2_rate', rec.price.toFixed(2));
+          setText(clone, '#pdf2_subTotal', rec.totalAmount.toFixed(2));
+          setText(clone, '#pdf2_rLabour', rec.jForm.labourJRate.toFixed(2));
+          setText(clone, '#pdf2_effBags', rec.jForm.effBagsJ);
+          setText(clone, '#pdf2_aLabour', rec.jForm.labourJAmt.toFixed(2));
+          setText(clone, '#pdf2_total', rec.jForm.jFormTotal.toFixed(2));
+          setText(clone, '#pdf2_avgRate', rec.jForm.avgJRate.toFixed(2));
+        }
+        document.body.appendChild(clone);
+        await new Promise(r => setTimeout(r, 200));
+        const canvas = await html2canvas(clone, { scale: 2.5, backgroundColor: '#ffffff' });
+        const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+        const imgWidth = 210;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, imgWidth, imgHeight);
+        zip.file(`${type}-Form_${rec.farmer.replace(/\s/g,'_')}_${rec.id}.pdf`, pdf.output('blob'));
+        clone.remove();
+      }
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${type}_Forms_Batch.zip`;
+      a.click();
+    }
+    
+    function exportCSV(){
+      if(!allRecords.length) return alert('No records to export.');
+      const rows = allRecords.map(r => [
+        r.timestamp, r.farmer, r.crop, r.bags, r.loose, r.bagWeight,
+        r.totalQtl.toFixed(2), r.price, r.totalAmount.toFixed(2),
+        r.labourDeduction.toFixed(2), r.jFormTotal.toFixed(2)
+      ]);
+      const csv = [['Date','Farmer','Crop','Bags','Loose','BagWt(kg)','Qtl','Price','Total','Labour','JTotal'],
+        ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mandi_history.csv';
+      a.click();
+    }
+    
+    document.getElementById('searchInput').addEventListener('input', applyFilter);
+    document.getElementById('exportCsvBtn').onclick = exportCSV;
+    document.getElementById('batchIFormBtn').onclick = () => batchGenerate('I');
+    document.getElementById('batchJFormBtn').onclick = () => batchGenerate('J');
+    document.getElementById('clearAllBtn').onclick = () => {
+      if(confirm('⚠️ Delete ALL saved transactions? This cannot be undone.')){
+        localStorage.removeItem('mandiHistory');
+        loadHistory();
+      }
+    };
+    loadHistory();
+  })();
+</script>
+</body>
+</html>
